@@ -14,14 +14,14 @@ const storySequence = [
 // [ms from start, step, processing, clock]
 const TIMELINE = [
   [500, 0, true, "9:47 PM"],
-  [2500, 0, false, "9:47 PM"],
-  [4000, 1, true, "11:26 PM"],
-  [6000, 1, false, "11:26 PM"],
-  [7500, 2, true, "1:03 AM"],
-  [9500, 2, false, "1:03 AM"],
-  [11000, 3, false, "7:02 AM"],
+  [1000, 0, false, "9:47 PM"],
+  [1500, 1, true, "11:26 PM"],
+  [2000, 1, false, "11:26 PM"],
+  [2500, 2, true, "1:03 AM"],
+  [3000, 2, false, "1:03 AM"],
+  [3500, 3, false, "7:02 AM"],
 ];
-const LOOP_MS = 18000;
+const LOOP_MS = 15000;
 
 export default function TheTurn() {
   const sectionRef = useRef(null);
@@ -153,19 +153,7 @@ export default function TheTurn() {
           </div>
         </div>
 
-        <div className="loop-ctl">
-          <button
-            type="button"
-            className="tlink"
-            aria-pressed={isPaused}
-            onClick={() => setIsPaused((p) => !p)}
-          >
-            {isPaused ? "Play the night" : "Pause the night"}
-          </button>
-          <button type="button" className="tlink" onClick={replay}>
-            Replay from 9:47 PM
-          </button>
-        </div>
+        
       </div>
     </section>
   );
