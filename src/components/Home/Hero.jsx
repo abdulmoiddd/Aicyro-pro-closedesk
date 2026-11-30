@@ -235,8 +235,8 @@ export default function Hero({ onOpenPopup }) {
                     <LayoutGroup id="console-tabs">
                       <div className="seg" role="tablist" aria-label="Console view">
                         {[
-                          { id: "conversation", label: "Live Stream", Icon: MessageSquare },
-                          { id: "ticket", label: "Tech Voucher", Icon: FileText },
+                          { id: "conversation", label: "Live Chat", Icon: MessageSquare },
+                          { id: "ticket", label: "Lead Captured", Icon: FileText },
                         ].map(({ id, label, Icon }) => (
                           <button
                             key={id}
