@@ -212,7 +212,7 @@ export default function Hero({ onOpenPopup }) {
                   <span>Response speed</span>
                 </div>
                 <div>
-                  <b>24/7/365</b>
+                  <b>24/7</b>
                   <span>After-hours live</span>
                 </div>
                 <div>
@@ -371,13 +371,13 @@ export default function Hero({ onOpenPopup }) {
                           <CheckCircle2 size={16} aria-hidden="true" />
                           On-Call Tech Notified via SMS and Calendar
                         </span>
-                        <button
+                        {/* <button
                           type="button"
                           onClick={() => setActiveTab("conversation")}
                           className="tlink"
                         >
                           View Live Stream
-                        </button>
+                        </button> */}
                       </div>
                     </div>
                   </div>
