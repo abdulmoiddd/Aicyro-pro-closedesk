@@ -8,51 +8,66 @@ const TIMELINE_STEPS = [
   {
     id: 1,
     time: "9:47 PM",
-    tag: "Fort Worth · Water Damage",
-    leadName: "Fort Worth Homeowner",
+    tag: "Plumbing · Drain backup",
+    leadName: "Plumbing Lead",
     message:
-      "Water heater burst, there's water pouring everywhere. Can anyone come tonight??",
-    lossAmount: "$340",
-    stamp: "GONE — NO REPLY",
-    competitor: "Hired competitor running 24/7 ads",
-    tabsOpen: "3 competitor tabs open",
+      "Kitchen sink is backing up into the dishwasher. Can someone come out tonight?",
+    lossAmount: "$300",
+    stamp: "GONE. NO REPLY.",
+    competitor: "Hired the first business that answered.",
+    tabsOpen: "Your form is the only thing awake.",
   },
   {
     id: 2,
-    time: "11:26 PM",
-    tag: "Arlington · Flooding",
-    leadName: "Arlington Property Owner",
+    time: "10:30 PM",
+    tag: "HVAC · AC not cooling",
+    leadName: "HVAC Lead",
     message:
-      "Basement flooding from storm drain, need emergency pump out ASAP. Are you open?",
-    lossAmount: "$280",
-    stamp: "HIRED SOMEONE ELSE",
-    competitor: "Hired firm that answered in 18 seconds",
-    tabsOpen: "4 competitor tabs open",
+      "AC just stopped blowing cold and it's 88 inside. Do you do after-hours calls?",
+    lossAmount: "$740",
+    stamp: "GONE. NO REPLY.",
+    competitor: "Hired the first business that answered.",
+    tabsOpen: "Your form is the only thing awake.",
   },
   {
     id: 3,
-    time: "1:03 AM",
-    tag: "Fort Worth · HVAC Outage",
-    leadName: "Fort Worth Family",
+    time: "11:26 PM",
+    tag: "Water heater · Leaking tank",
+    leadName: "Water Heater Lead",
     message:
-      "AC died and we have a newborn in the house. Please tell me someone's there to dispatch.",
-    lossAmount: "$400",
-    stamp: "GONE — NO REPLY",
-    competitor: "Booked with 24/7 AI-equipped competitor",
-    tabsOpen: "2 competitor tabs open",
+      "Water heater is leaking all over the garage floor. Are you open?",
+    lossAmount: "$850",
+    stamp: "GONE. NO REPLY.",
+    competitor: "Hired the first business that answered.",
+    tabsOpen: "Your form is the only thing awake.",
+  },
+  {
+    id: 4,
+    time: "1:03 AM",
+    tag: "Emergency · Burst pipe",
+    leadName: "Emergency Lead",
+    message:
+      "A pipe burst under the bathroom and water is coming through the ceiling. Please tell me someone's there.",
+    lossAmount: "$1,500",
+    stamp: "GONE. NO REPLY.",
+    competitor: "Hired the first business that answered.",
+    tabsOpen: "Your form is the only thing awake.",
   },
 ];
 
-const MORNING = 3; // index of the 7:02 AM entry
+const MORNING = TIMELINE_STEPS.length; // index of the 7:02 AM entry
+const NIGHTS_PER_MONTH = 2;
 const amountOf = (s) => Number(s.replace(/[^0-9]/g, ""));
 const lossUpTo = (index) =>
   TIMELINE_STEPS.slice(0, Math.min(index + 1, TIMELINE_STEPS.length)).reduce(
     (sum, step) => sum + amountOf(step.lossAmount),
     0,
   );
+const nightTotal = lossUpTo(TIMELINE_STEPS.length - 1);
 const money = (n) => `-$${Math.round(n).toLocaleString("en-US")}`;
+const plainMoney = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
 
-// "Fort Worth · Water Damage" is shown as two facts, the place over the job.
+// "Plumbing · Drain backup" is shown as two facts, the place over the job.
 const splitTag = (tag) => tag.split(" · ");
 
 export default function NightScene() {
@@ -139,8 +154,8 @@ export default function NightScene() {
             <span className="h-second">And neither is your competitor.</span>
           </h2>
           <p className="lead" data-reveal style={{ "--i": 1 }}>
-            He answered every call during the day. But when midnight pipes burst
-            and heaters die, homeowners hire the first business that answers.
+            When a pipe bursts at midnight, homeowners hire the first business
+            that answers. Scroll through one night on your website.
           </p>
 
           <div className="night__meter" data-reveal style={{ "--i": 2 }}>
@@ -148,7 +163,7 @@ export default function NightScene() {
               <span ref={totalRef} className="num">
                 {money(shown)}
               </span>
-              <small>Lost Overnight</small>
+              <small>Lost overnight</small>
             </div>
 
             <div className="night__clock">
@@ -172,10 +187,17 @@ export default function NightScene() {
               </div>
             </div>
           </div>
+
+          <p className="night__month" data-reveal style={{ "--i": 3 }}>
+            {NIGHTS_PER_MONTH} nights like this a month is{" "}
+            <strong>{plainMoney(nightTotal * NIGHTS_PER_MONTH)}</strong>. Over a
+            year,{" "}
+            <strong>{plainMoney(nightTotal * NIGHTS_PER_MONTH * 12)}</strong>.
+          </p>
         </div>
 
         {/* ============ the scrolling side: the night, entry by entry ============ */}
-        <ol className="night__log" aria-label="Three overnight leads">
+        <ol className="night__log" aria-label="Four overnight leads">
           {TIMELINE_STEPS.map((step, i) => {
             const [place, job] = splitTag(step.tag);
             return (
@@ -204,7 +226,7 @@ export default function NightScene() {
                       <span className="night__who">{step.competitor}</span>
                     </div>
                     <div className="night__loss">
-                      <small>Lost Ticket Value</small>
+                      <small>Ticket value</small>
                       <b className="num">{step.lossAmount}</b>
                     </div>
                   </div>
@@ -224,18 +246,21 @@ export default function NightScene() {
             <time className="night__time">7:02 AM</time>
             <div className="night__body">
               <p className="night__where">
-                <b>7:02 AM Wakeup, 0 Missed Calls</b>
+                <b>You wake up. 0 missed calls.</b>
               </p>
               <p className="night__morning">
-                All 3 homeowners hired competitors hours ago. Your phone never
-                rang because emergency visitors don&apos;t leave voicemails.
+                All {TIMELINE_STEPS.length} homeowners hired someone else hours
+                ago. Your phone never rang, because people with an emergency
+                don&apos;t leave voicemails.
               </p>
               <div className="night__answer">
-                <strong>Speed to lead is everything after dark.</strong>
+                <strong>
+                  CloseDesk answers in about a second, qualifies the job, and
+                  books it while you sleep.
+                </strong>
                 <p>
-                  Homeowners don&apos;t wait hours for a call back. CloseDesk
-                  responds in under 1 second, qualifies the issue, and books the
-                  emergency on your calendar while you sleep.
+                  Example night. Ticket values are based on typical repair
+                  prices, not client data.
                 </p>
               </div>
             </div>
