@@ -215,10 +215,7 @@ export default function Hero({ onOpenPopup }) {
                   <b>24/7</b>
                   <span>After-hours live</span>
                 </div>
-                <div>
-                  <b>$0</b>
-                  <span>Build fee waived</span>
-                </div>
+               
               </div>
             </div>
 
