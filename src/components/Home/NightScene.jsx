@@ -12,7 +12,7 @@ const TIMELINE_STEPS = [
     leadName: "Fort Worth Homeowner",
     message:
       "Water heater burst, there's water pouring everywhere. Can anyone come tonight??",
-    lossAmount: "$3,400",
+    lossAmount: "$340",
     stamp: "GONE — NO REPLY",
     competitor: "Hired competitor running 24/7 ads",
     tabsOpen: "3 competitor tabs open",
@@ -24,7 +24,7 @@ const TIMELINE_STEPS = [
     leadName: "Arlington Property Owner",
     message:
       "Basement flooding from storm drain, need emergency pump out ASAP. Are you open?",
-    lossAmount: "$2,800",
+    lossAmount: "$280",
     stamp: "HIRED SOMEONE ELSE",
     competitor: "Hired firm that answered in 18 seconds",
     tabsOpen: "4 competitor tabs open",
@@ -36,7 +36,7 @@ const TIMELINE_STEPS = [
     leadName: "Fort Worth Family",
     message:
       "AC died and we have a newborn in the house. Please tell me someone's there to dispatch.",
-    lossAmount: "$4,200",
+    lossAmount: "$400",
     stamp: "GONE — NO REPLY",
     competitor: "Booked with 24/7 AI-equipped competitor",
     tabsOpen: "2 competitor tabs open",
@@ -61,41 +61,66 @@ export default function NightScene() {
   const [shown, setShown] = useState(lossUpTo(MORNING));
   const entryRefs = useRef([]);
   const shownRef = useRef(shown);
+  const totalRef = useRef(null);
+  const barRef = useRef(null);
 
   // As each entry crosses the middle of the screen, the night moves on to it.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setActive(-1);
-    setShown(0);
-    shownRef.current = 0;
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const index = Number(entry.target.dataset.step);
-          if (entry.isIntersecting) {
-            setActive((prev) => Math.max(prev, index));
-          } else if (entry.boundingClientRect.top > 0) {
-            // scrolled back up past it
-            setActive((prev) => Math.min(prev, index - 1));
-          }
-        });
-      },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
-    );
-    entryRefs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    let rafId = null;
+
+    const updateActiveFromScroll = () => {
+      rafId = null;
+      const triggerY = window.innerHeight * 0.55;
+      let nextActive = -1;
+
+      for (let i = 0; i < entryRefs.current.length; i++) {
+        const el = entryRefs.current[i];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= triggerY) {
+          nextActive = i;
+        }
+      }
+
+      setActive((prev) => (prev === nextActive ? prev : nextActive));
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateActiveFromScroll);
+      }
+    };
+
+    // Sync immediately on mount so mid-page refreshes don't flash wrong state
+    updateActiveFromScroll();
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  // The overnight total counts toward its new value.
+  // The overnight total counts toward its new value without 60fps React re-renders.
   useEffect(() => {
     const target = lossUpTo(active);
     const controls = animate(shownRef.current, target, {
-      duration: 0.9,
+      duration: 0.75,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => {
         shownRef.current = v;
-        setShown(v);
+        if (totalRef.current) {
+          totalRef.current.textContent = money(v);
+        }
+      },
+      onComplete: () => {
+        shownRef.current = target;
+        setShown(target);
       },
     });
     return () => controls.stop();
@@ -120,7 +145,9 @@ export default function NightScene() {
 
           <div className="night__meter" data-reveal style={{ "--i": 2 }}>
             <div className="night__total" aria-live="polite">
-              <span className="num">{money(shown)}</span>
+              <span ref={totalRef} className="num">
+                {money(shown)}
+              </span>
               <small>Lost Overnight</small>
             </div>
 
@@ -134,7 +161,14 @@ export default function NightScene() {
                 </span>
               </div>
               <div className="night__bar" aria-hidden="true">
-                <i style={{ transform: `scaleX(${progress})` }} />
+                <i
+                  ref={barRef}
+                  style={{
+                    transform: `scaleX(${progress})`,
+                    transition: "transform 0.65s cubic-bezier(0.16, 1, 0.3, 1)",
+                    willChange: "transform",
+                  }}
+                />
               </div>
             </div>
           </div>
@@ -147,7 +181,9 @@ export default function NightScene() {
             return (
               <li
                 key={step.id}
-                ref={(el) => (entryRefs.current[i] = el)}
+                ref={(el) => {
+                  entryRefs.current[i] = el;
+                }}
                 data-step={i}
                 className={`night__entry ${active >= i ? "is-lit" : ""}`}
               >
@@ -179,7 +215,9 @@ export default function NightScene() {
 
           {/* 7:02 AM: the morning after */}
           <li
-            ref={(el) => (entryRefs.current[MORNING] = el)}
+            ref={(el) => {
+              entryRefs.current[MORNING] = el;
+            }}
             data-step={MORNING}
             className={`night__entry night__entry--dawn ${isMorning ? "is-lit" : ""}`}
           >
